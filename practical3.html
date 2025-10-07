@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Registration</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Password strength meter colors */
+    #strength-bar {
+      height: 8px;
+      border-radius: 4px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+  <!-- 🔹 Navigation Bar -->
+  <nav class="bg-blue-700 text-white flex items-center justify-between p-4">
+    <h1 class="text-xl font-semibold">MyApp Registration</h1>
+    <button id="menu-toggle" class="block md:hidden text-white focus:outline-none">
+      ☰
+    </button>
+    <ul id="nav-links" class="hidden md:flex space-x-6">
+      <li><a href="#" class="hover:text-gray-200">Home</a></li>
+      <li><a href="#" class="hover:text-gray-200">About</a></li>
+      <li><a href="#" class="hover:text-gray-200">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- 🔹 Sidebar (Hamburger Menu) -->
+  <div id="side-menu" class="fixed top-0 left-0 w-64 h-full bg-blue-800 text-white p-6 hidden md:hidden z-50">
+    <button id="close-menu" class="text-white mb-4">✖ Close</button>
+    <ul class="space-y-4">
+      <li><a href="#" class="block hover:text-gray-300">Home</a></li>
+      <li><a href="#" class="block hover:text-gray-300">About</a></li>
+      <li><a href="#" class="block hover:text-gray-300">Contact</a></li>
+    </ul>
+  </div>
+
+  <!-- 🔹 Registration Form -->
+  <main class="flex-grow flex justify-center items-center py-8">
+    <form id="registrationForm" class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-lg">
+      <h2 class="text-2xl font-semibold mb-6 text-center text-blue-700">Create Account</h2>
+
+      <!-- Name -->
+      <label class="block mb-2 font-medium">Full Name</label>
+      <input type="text" id="name" class="w-full border rounded-lg p-2 mb-4" placeholder="Enter your full name" required />
+
+      <!-- Email -->
+      <label class="block mb-2 font-medium">Email</label>
+      <input type="email" id="email" class="w-full border rounded-lg p-2 mb-4" placeholder="Enter a valid email" required />
+
+      <!-- Password -->
+      <label class="block mb-2 font-medium">Password</label>
+      <input type="password" id="password" class="w-full border rounded-lg p-2" placeholder="Enter password" required />
+      <div id="strength-bar" class="bg-gray-300 mt-2"></div>
+      <p id="strength-text" class="text-sm mt-1"></p>
+
+      <!-- Confirm Password -->
+      <label class="block mt-4 mb-2 font-medium">Confirm Password</label>
+      <input type="password" id="confirm-password" class="w-full border rounded-lg p-2 mb-4" placeholder="Re-enter password" required />
+
+      <!-- Phone -->
+      <label class="block mb-2 font-medium">Phone Number</label>
+      <input type="tel" id="phone" pattern="[0-9]{10}" class="w-full border rounded-lg p-2 mb-4" placeholder="10-digit number" required />
+
+      <!-- Age -->
+      <label class="block mb-2 font-medium">Age</label>
+      <input type="number" id="age" min="18" max="99" class="w-full border rounded-lg p-2 mb-6" placeholder="18-99" required />
+
+      <button type="submit" class="bg-blue-700 text-white w-full py-2 rounded-lg hover:bg-blue-800 transition">Register</button>
+
+      <p id="error-message" class="text-red-600 text-center mt-4"></p>
+    </form>
+  </main>
+
+  <!-- 🔹 Footer -->
+  <footer class="bg-blue-700 text-white text-center p-3">
+    © 2025 MyApp | Designed by Gargi Patel
+  </footer>
+
+  <!-- 🔹 JavaScript Validation -->
+  <script>
+    // Hamburger Menu Logic
+    const menuToggle = document.getElementById('menu-toggle');
+    const sideMenu = document.getElementById('side-menu');
+    const closeMenu = document.getElementById('close-menu');
+    menuToggle.addEventListener('click', () => sideMenu.classList.remove('hidden'));
+    closeMenu.addEventListener('click', () => sideMenu.classList.add('hidden'));
+
+    // Password Strength Meter
+    const password = document.getElementById('password');
+    const strengthBar = document.getElementById('strength-bar');
+    const strengthText = document.getElementById('strength-text');
+
+    password.addEventListener('input', () => {
+      const val = password.value;
+      let strength = 0;
+      if (val.match(/[a-z]+/)) strength++;
+      if (val.match(/[A-Z]+/)) strength++;
+      if (val.match(/[0-9]+/)) strength++;
+      if (val.match(/[$@#&!]+/)) strength++;
+      if (val.length >= 8) strength++;
+
+      switch (strength) {
+        case 0:
+          strengthBar.style.width = '0%';
+          strengthText.textContent = '';
+          break;
+        case 1:
+          strengthBar.style.width = '20%';
+          strengthBar.style.background = 'red';
+          strengthText.textContent = 'Very Weak';
+          break;
+        case 2:
+          strengthBar.style.width = '40%';
+          strengthBar.style.background = 'orange';
+          strengthText.textContent = 'Weak';
+          break;
+        case 3:
+          strengthBar.style.width = '60%';
+          strengthBar.style.background = 'yellow';
+          strengthText.textContent = 'Medium';
+          break;
+        case 4:
+          strengthBar.style.width = '80%';
+          strengthBar.style.background = 'lightgreen';
+          strengthText.textContent = 'Strong';
+          break;
+        case 5:
+          strengthBar.style.width = '100%';
+          strengthBar.style.background = 'green';
+          strengthText.textContent = 'Very Strong';
+          break;
+      }
+    });
+
+    // Form Validation
+    document.getElementById('registrationForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const age = parseInt(document.getElementById('age').value);
+      const pass = password.value;
+      const confirmPass = document.getElementById('confirm-password').value;
+      const errorMessage = document.getElementById('error-message');
+
+      if (name === '' || email === '' || phone === '' || isNaN(age)) {
+        errorMessage.textContent = 'All fields are required.';
+        return;
+      }
+
+      const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+      if (!email.match(emailPattern)) {
+        errorMessage.textContent = 'Enter a valid email address.';
+        return;
+      }
+
+      if (phone.length !== 10) {
+        errorMessage.textContent = 'Phone number must be 10 digits.';
+        return;
+      }
+
+      if (pass !== confirmPass) {
+        errorMessage.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      if (age < 18 || age > 99) {
+        errorMessage.textContent = 'Age must be between 18 and 99.';
+        return;
+      }
+
+      // Success Message
+      alert('Registration successful!');
+      errorMessage.textContent = '';
+      this.reset();
+      strengthBar.style.width = '0%';
+      strengthText.textContent = '';
+    });
+  </script>
+</body>
+</html>
